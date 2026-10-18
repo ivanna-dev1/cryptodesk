@@ -3,24 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "next": "^15.5.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "setup": "npm install && cd web && npm install && cd ../ws-server && npm install",
+    "dev": "concurrently -n web,ws -c cyan,magenta \"npm:dev:web\" \"npm:dev:ws\"",
+    "dev:web": "npm --prefix web run dev",
+    "dev:ws": "npm --prefix ws-server run dev",
+    "lint": "npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck && npm --prefix ws-server run typecheck"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
-    "eslint": "^9.0.0",
-    "eslint-config-next": "^15.5.0",
-    "@eslint/eslintrc": "^3.0.0",
-    "typescript": "^5.6.0"
+    "concurrently": "^10.0.6"
   }
 }
