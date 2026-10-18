@@ -1,0 +1,16 @@
+{
+  "name": "cryptodesk",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm install && cd web && npm install && cd ../ws-server && npm install",
+    "dev": "concurrently -n web,ws -c cyan,magenta \"npm:dev:web\" \"npm:dev:ws\"",
+    "dev:web": "npm --prefix web run dev",
+    "dev:ws": "npm --prefix ws-server run dev",
+    "lint": "npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck && npm --prefix ws-server run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  }
+}
