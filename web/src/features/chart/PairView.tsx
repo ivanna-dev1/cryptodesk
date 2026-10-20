@@ -39,7 +39,15 @@ export function PairView({ symbol }: { symbol: ChartSymbol }) {
           <h1 className="text-2xl font-semibold">
             {base} <span className="text-foreground/50">/ {quote}</span>
           </h1>
-          <LivePrice symbol={symbol} />
+          {/* У демо-режимі ціна фейкова, а графік — справжній з біржі. Разом вони плутають,
+              тому велику ціну не показуємо. */}
+          {IS_MOCK ? (
+            <p className="mt-1 text-sm text-foreground/60">
+              Demo mode: no live price. The chart shows real data from the exchange.
+            </p>
+          ) : (
+            <LivePrice symbol={symbol} />
+          )}
         </div>
         <div className="flex items-center gap-3">
           {IS_MOCK && (
