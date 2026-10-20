@@ -3,6 +3,7 @@
 import { sepolia } from "wagmi/chains";
 import { useBalance, useConnection, useDisconnect, useSwitchChain } from "wagmi";
 import { errorText, formatEth, shortAddress } from "./format";
+import { SendEth } from "./SendEth";
 
 // useConnection оновлюється сам, коли в MetaMask змінюють акаунт чи мережу
 // (wagmi слухає події accountsChanged / chainChanged) — нічого додатково не треба.
@@ -28,6 +29,9 @@ export function AccountInfo() {
       </dl>
 
       {!isSepolia && <SwitchToSepolia />}
+
+      {/* Відправка — лише в Sepolia: в іншій мережі це були б інші (можливо, справжні) гроші. */}
+      {isSepolia && address && <SendEth address={address} />}
 
       <button
         type="button"
