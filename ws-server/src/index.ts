@@ -4,18 +4,13 @@ import { WebSocketServer, WebSocket } from "ws";
 import { ALLOWED_ORIGINS, FLUSH_INTERVAL_MS, HEARTBEAT_INTERVAL_MS, PORT } from "./config.js";
 import { COINBASE_URL, SYMBOLS, normalizeTicker, subscribeMessage } from "./coinbase.js";
 import { connectUpstream } from "./upstream.js";
-import type { ServerMessage, Ticker } from "./protocol.js";
+import { createPriceCache } from "./price-cache.js";
+import type { ServerMessage } from "./protocol.js";
 
 // ---- Кеш цін ----
 
-const cache = new Map<string, Ticker>(); // останній тікер кожної пари
-const changed = new Set<string>(); // пари, що змінились з минулого update
+const prices = createPriceCache(SYMBOLS); // останні ціни + змінені з минулого update
 let upstreamStatus: "up" | "down" = "down";
-
-function snapshotData(): Ticker[] {
-  // У порядку SYMBOLS — щоб таблиця на фронті не стрибала.
-  return SYMBOLS.flatMap((symbol) => cache.get(symbol) ?? []);
-}
 
 // ---- Клієнти ----
 
@@ -30,7 +25,7 @@ function send(socket: WebSocket, msg: ServerMessage) {
 }
 
 function sendSnapshot(socket: WebSocket, client: Client) {
-  send(socket, { type: "snapshot", data: snapshotData() });
+  send(socket, { type: "snapshot", data: prices.snapshot() });
   client.hasSnapshot = true;
 }
 
@@ -40,9 +35,8 @@ function broadcastStatus() {
 
 // Раз на FLUSH_INTERVAL_MS: лише змінені пари, одним пакетом (batch + throttle).
 function flush() {
-  if (changed.size > 0) {
-    const data = [...changed].flatMap((symbol) => cache.get(symbol) ?? []);
-    changed.clear();
+  const data = prices.takeChanged();
+  if (data.length > 0) {
     const payload = JSON.stringify({ type: "update", data } satisfies ServerMessage);
     for (const [socket, client] of clients) {
       if (client.hasSnapshot && socket.readyState === WebSocket.OPEN) socket.send(payload);
@@ -50,7 +44,7 @@ function flush() {
   }
 
   // Клієнти, що підключились, поки кеш був порожній (старт сервера), отримують snapshot тут.
-  if (cache.size > 0) {
+  if (prices.size > 0) {
     for (const [socket, client] of clients) {
       if (!client.hasSnapshot) sendSnapshot(socket, client);
     }
@@ -68,8 +62,7 @@ const upstream = connectUpstream({
       if (isExchangeError(msg)) console.error("exchange error:", JSON.stringify(msg));
       return false;
     }
-    cache.set(ticker.symbol, ticker);
-    changed.add(ticker.symbol);
+    prices.set(ticker);
     return true;
   },
   onStatus(status) {
@@ -116,7 +109,7 @@ wss.on("connection", (socket: WebSocket) => {
   console.log(`client connected (${clients.size})`);
 
   send(socket, { type: "status", upstream: upstreamStatus });
-  if (cache.size > 0) sendSnapshot(socket, client);
+  if (prices.size > 0) sendSnapshot(socket, client);
 
   socket.on("pong", () => {
     client.isAlive = true;
