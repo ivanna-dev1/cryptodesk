@@ -5,7 +5,7 @@ import { startMockStream } from "./mockStream";
 import type { ServerMessage } from "./protocol";
 import { usePriceStore } from "./store";
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL;
+export const WS_URL = process.env.NEXT_PUBLIC_WS_URL;
 export const IS_MOCK = !WS_URL;
 
 const MIN_DELAY_MS = 1_000;

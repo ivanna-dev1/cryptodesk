@@ -4,9 +4,12 @@ import { memo, useEffect, useRef } from "react";
 import { formatChange, formatPrice, formatVolume } from "./format";
 import { usePriceStore } from "./store";
 
+// На вузькому екрані колонку обсягу ховаємо — ціна і зміна важливіші.
+export const VOLUME_CELL = "hidden sm:table-cell";
+
 const FLASH_MS = 600;
-const FLASH_UP = "bg-green-500/25";
-const FLASH_DOWN = "bg-red-500/25";
+const FLASH_UP = "bg-(--accent)/20";
+const FLASH_DOWN = "bg-red-500/20";
 
 type Props = { symbol: string };
 
@@ -39,22 +42,25 @@ export const MarketRow = memo(function MarketRow({ symbol }: Props) {
   if (!ticker) return null;
 
   const change = Number(ticker.change24h);
-  const changeColor =
-    change > 0 ? "text-green-600 dark:text-green-400" : change < 0 ? "text-red-600 dark:text-red-400" : "";
+  const changeColor = change > 0 ? "text-(--accent)" : change < 0 ? "text-red-400" : "text-foreground/60";
+  const [base, quote] = symbol.split("-");
 
   return (
-    <tr className="border-b border-foreground/10 last:border-0">
-      <td className="px-4 py-3 font-medium">{symbol}</td>
+    <tr className="border-b border-foreground/5 transition-colors last:border-0 hover:bg-foreground/5">
+      <td className="px-3 py-3 sm:px-4">
+        <span className="font-semibold">{base}</span>
+        {quote && <span className="text-foreground/50"> / {quote}</span>}
+      </td>
       <td
         ref={priceCellRef}
-        className="px-4 py-3 text-right font-mono tabular-nums transition-colors duration-300"
+        className="px-3 py-3 text-right font-mono tabular-nums transition-colors duration-300 sm:px-4"
       >
         {formatPrice(ticker.price)}
       </td>
-      <td className={`px-4 py-3 text-right font-mono tabular-nums ${changeColor}`}>
+      <td className={`px-3 py-3 text-right font-mono tabular-nums sm:px-4 ${changeColor}`}>
         {formatChange(ticker.change24h)}
       </td>
-      <td className="px-4 py-3 text-right font-mono tabular-nums">
+      <td className={`px-3 py-3 text-right font-mono tabular-nums text-foreground/70 sm:px-4 ${VOLUME_CELL}`}>
         {formatVolume(ticker.volume24h)}
       </td>
     </tr>
