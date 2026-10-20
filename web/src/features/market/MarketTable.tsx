@@ -12,11 +12,11 @@ function TableShell({ children }: { children: ReactNode }) {
       <table className="w-full text-sm">
         <thead className="text-xs uppercase tracking-wide text-foreground/50">
           <tr className="border-b border-foreground/10">
-            <th className="px-3 py-3 text-left font-medium sm:px-4">Пара</th>
-            <th className="px-3 py-3 text-right font-medium sm:px-4">Ціна</th>
-            <th className="px-3 py-3 text-right font-medium sm:px-4">Зміна 24 год</th>
+            <th className="px-3 py-3 text-left font-medium sm:px-4">Pair</th>
+            <th className="px-3 py-3 text-right font-medium sm:px-4">Price</th>
+            <th className="px-3 py-3 text-right font-medium sm:px-4">24h change</th>
             <th className={`px-3 py-3 text-right font-medium sm:px-4 ${VOLUME_CELL}`}>
-              Обсяг 24 год
+              24h volume
             </th>
           </tr>
         </thead>

@@ -16,15 +16,15 @@ export function Market() {
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Ринок</h1>
+          <h1 className="text-2xl font-semibold">Market</h1>
           <p className="text-sm text-foreground/60">
-            Живі ціни криптовалют до USD. Оновлення — до 2 разів на секунду.
+            Live crypto prices in USD. Updates up to 2 times per second.
           </p>
         </div>
         <div className="flex items-center gap-3">
           {IS_MOCK && (
             <span className="rounded-full bg-yellow-500/15 px-3 py-1 text-xs text-yellow-300">
-              фейкові дані
+              demo data
             </span>
           )}
           <ConnectionIndicator status={status} />
@@ -50,8 +50,8 @@ function StaleNotice({ offline }: { offline: boolean }) {
   return (
     <p className="rounded-[10px] border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-200">
       {offline
-        ? "Сервер цін недоступний. Показуємо останні отримані ціни."
-        : "Зв'язок перервано, перепідключаємось. Ціни можуть бути неактуальні."}
+        ? "Price server is unavailable. Showing the last prices we got."
+        : "Connection lost. Reconnecting… Prices may be out of date."}
     </p>
   );
 }
@@ -60,12 +60,12 @@ function StaleNotice({ offline }: { offline: boolean }) {
 function ServerUnavailable() {
   return (
     <div className="flex flex-col items-center gap-2 rounded-[10px] bg-(--card) px-6 py-12 text-center">
-      <p className="text-lg font-semibold">Сервер цін недоступний</p>
+      <p className="text-lg font-semibold">Price server is unavailable</p>
       <p className="max-w-md text-sm text-foreground/60">
-        Не вдається підключитися до <code className="text-foreground/80">{WS_URL}</code>. Перевірте,
-        що ws-server запущений (<code className="text-foreground/80">npm run dev:ws</code>).
+        Cannot connect to <code className="text-foreground/80">{WS_URL}</code>. Check that
+        ws-server is running (<code className="text-foreground/80">npm run dev:ws</code>).
       </p>
-      <p className="text-sm text-foreground/60">Пробуємо підключитися знову автоматично.</p>
+      <p className="text-sm text-foreground/60">We will try to connect again automatically.</p>
     </div>
   );
 }

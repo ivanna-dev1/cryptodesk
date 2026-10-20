@@ -1,9 +1,9 @@
 import type { ConnectionStatus } from "./store";
 
 const VIEW: Record<ConnectionStatus, { dot: string; label: string }> = {
-  online: { dot: "🟢", label: "Онлайн" },
-  reconnecting: { dot: "🟡", label: "Перепідключення…" },
-  offline: { dot: "🔴", label: "Офлайн" },
+  online: { dot: "🟢", label: "Online" },
+  reconnecting: { dot: "🟡", label: "Reconnecting…" },
+  offline: { dot: "🔴", label: "Offline" },
 };
 
 export function ConnectionIndicator({ status }: { status: ConnectionStatus }) {

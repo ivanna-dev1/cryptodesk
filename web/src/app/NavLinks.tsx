@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/", label: "Ринок" },
-  { href: "/wallet", label: "Гаманець" },
+  { href: "/", label: "Market" },
+  { href: "/wallet", label: "Wallet" },
 ] as const;
 
 // Окремий клієнтський компонент: usePathname працює лише на клієнті,
