@@ -17,13 +17,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "CryptoDesk",
-  description: "Живі ціни криптовалют і гаманець MetaMask (Sepolia)",
+  description: "Live crypto prices and a MetaMask wallet (Sepolia)",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="uk"
+      lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       {/* Тема — змінними на body (без правки globals.css): body і всі нащадки

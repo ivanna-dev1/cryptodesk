@@ -1,83 +1,83 @@
 # CryptoDesk
 
-Криптодашборд: живі ціни через власний WebSocket-сервер і гаманець MetaMask у тестовій мережі Ethereum Sepolia.
+A crypto dashboard. It shows live prices through its own WebSocket server. It also connects a MetaMask wallet on the Ethereum Sepolia test network.
 
-![Ринок](docs/screenshots/market.png)
+![Market](docs/screenshots/market.png)
 
-## Що вміє
+## Features
 
-**Ринок (`/`)**
+**Market (`/`)**
 
-- Таблиця 8 пар до USD: ціна, зміна за 24 год, обсяг за 24 год.
-- Ціни оновлюються наживо, до 2 разів на секунду. Ріст ціни підсвічується зеленим, падіння — червоним.
-- Індикатор з'єднання: 🟢 онлайн / 🟡 перепідключення / 🔴 офлайн.
-- Стани: завантаження (до першого snapshot), «сервер недоступний», попередження про застарілі ціни.
-- Без `NEXT_PUBLIC_WS_URL` працює на фейкових даних (той самий протокол, що й у сервера).
-- Адаптивна таблиця: на телефоні колонка обсягу ховається.
+- A table of 8 pairs in USD: price, 24h change, 24h volume.
+- Prices update live, up to 2 times per second. When a price goes up, the cell flashes green. When it goes down, it flashes red.
+- Connection indicator: 🟢 online / 🟡 reconnecting / 🔴 offline.
+- States: loading (before the first snapshot), "server unavailable", a warning when prices may be old.
+- Without `NEXT_PUBLIC_WS_URL` it uses demo data (the same protocol as the server).
+- The table works on phones: the volume column is hidden on small screens.
 
-**Гаманець (`/wallet`)**
+**Wallet (`/wallet`)**
 
-- Підключення MetaMask (своя кнопка на хуках wagmi).
-- Адреса, мережа, баланс ETH.
-- Не та мережа → кнопка «Перемкнути на Sepolia». MetaMask не встановлено → підказка.
+- Connect MetaMask (a custom button built with wagmi hooks).
+- Address, network, ETH balance.
+- Wrong network → a "Switch to Sepolia" button. No MetaMask → a hint.
 
 <p>
-  <img src="docs/screenshots/market-mobile.png" alt="Ринок на телефоні" width="260">
+  <img src="docs/screenshots/market-mobile.png" alt="Market on a phone" width="260">
   &nbsp;
-  <img src="docs/screenshots/server-unavailable.png" alt="Стан «сервер недоступний»" width="520">
+  <img src="docs/screenshots/server-unavailable.png" alt="Server unavailable state" width="520">
 </p>
 
-## Архітектура
+## Architecture
 
 ```
 ┌───────────────────┐   WebSocket   ┌──────────────────┐   WebSocket   ┌────────────────────┐
-│ Публічна біржа    │ ────────────► │ ws-server (Node) │ ────────────► │ Браузер (Next.js)  │
-│ (ціни, без ключа) │   1 з'єднання │ кеш + throttle   │  N клієнтів   │ Zustand + React    │
+│ Public exchange   │ ────────────► │ ws-server (Node) │ ────────────► │ Browser (Next.js)  │
+│ (prices, no key)  │  1 connection │ cache + throttle │   N clients   │ Zustand + React    │
 └───────────────────┘               └──────────────────┘               └────────────────────┘
                                                                                     │
                                                                                     ▼
                                                               MetaMask ◄──► Sepolia (testnet)
 ```
 
-- **Браузер не ходить на біржу напряму.** Одне з'єднання з біржею на всіх клієнтів. Сервер проріджує оновлення: клієнт отримує ~2 пакети на секунду, а не десятки. Свій формат даних: зміна біржі не зачіпає фронтенд.
-- **Окремий ws-server**, бо WebSocket потрібен постійний процес (serverless-функції його не тримають).
-- **Гаманець — лише в браузері.** Сервер не бачить ключів, підпис робить MetaMask. Логіна і БД нема: акаунт — це гаманець, баланс — з блокчейну.
+- **The browser does not talk to the exchange.** There is one exchange connection for all clients. The server sends fewer updates: a client gets about 2 messages per second, not dozens. The server uses its own data format, so a new exchange does not change the frontend.
+- **A separate ws-server**, because WebSocket needs a long-running process. Serverless functions cannot keep it open.
+- **The wallet lives only in the browser.** The server never sees keys. MetaMask signs everything. There is no login and no database: the wallet is the account, and the balance comes from the blockchain.
 
 ### ws-server (`ws-server/`)
 
-1. Підключається до **Coinbase Exchange** (`wss://ws-feed.exchange.coinbase.com`, канал `ticker`). Підписка — одразу після підключення.
-2. Нормалізує тікер біржі у свій формат `Ticker`, кладе в кеш `Map<symbol, Ticker>`. `change24h = (price − open_24h) / open_24h × 100`.
-3. Новому клієнту одразу шле `snapshot`. Раз на 500 мс — `update` лише зі зміненими парами.
-4. Heartbeat ping / pong: мертві з'єднання закриває.
-5. Біржа відпала → `status: down` клієнтам і перепідключення з exponential backoff (1 с … 30 с).
-6. Приймає з'єднання лише з дозволених `Origin`.
+1. Connects to **Coinbase Exchange** (`wss://ws-feed.exchange.coinbase.com`, `ticker` channel). It subscribes right after connecting.
+2. Turns the exchange ticker into its own `Ticker` format and saves it in a cache `Map<symbol, Ticker>`. `change24h = (price − open_24h) / open_24h × 100`.
+3. Sends a `snapshot` to each new client right away. Every 500 ms it sends an `update` with only the changed pairs.
+4. Heartbeat ping / pong: closes dead connections.
+5. Exchange goes down → sends `status: down` to clients and reconnects with exponential backoff (1 s … 30 s).
+6. Accepts connections only from allowed `Origin` values.
 
-Протокол (`ws-server/src/protocol.ts`, копія — `web/src/features/market/protocol.ts`):
+Protocol (`ws-server/src/protocol.ts`, copy in `web/src/features/market/protocol.ts`):
 
 ```ts
 type ServerMessage =
-  | { type: "snapshot"; data: Ticker[] } // одразу після підключення
-  | { type: "update"; data: Ticker[] }   // лише змінені, раз на ~500 мс
+  | { type: "snapshot"; data: Ticker[] } // right after connecting
+  | { type: "update"; data: Ticker[] }   // only changed pairs, about every 500 ms
   | { type: "status"; upstream: "up" | "down" };
 
 type Ticker = {
   symbol: string;    // "BTC-USD"
-  price: string;     // рядок, не number — гроші без помилок float
+  price: string;     // a string, not a number: no float errors with money
   change24h: string; // "%"
   volume24h: string;
-  ts: number;        // час біржі (мс)
+  ts: number;        // exchange time (ms)
 };
 ```
 
-### Фронтенд (`web/`)
+### Frontend (`web/`)
 
-- **`usePriceStream()`** — WebSocket у `useEffect`, закриття в cleanup (без подвійних з'єднань у Strict Mode), перепідключення з backoff.
-- **Zustand-стор**: `symbols` (змінюється лише при snapshot), `prices`, `status`.
-- **Таблиця підписана лише на `symbols`**, кожен рядок (`React.memo`) — лише на свою пару. Змінилась ціна BTC — перерендериться лише рядок BTC.
-- Ціни в сторі — рядки. Форматування — `Intl.NumberFormat`.
-- **Гаманець**: wagmi + viem, конфіг лише з Sepolia, `ssr: true`, конектор `injected`.
+- **`usePriceStream()`** — WebSocket inside `useEffect`, closed in cleanup (no double connections in Strict Mode), reconnects with backoff.
+- **Zustand store**: `symbols` (changes only on snapshot), `prices`, `status`.
+- **The table subscribes only to `symbols`.** Each row (`React.memo`) subscribes only to its own pair. When the BTC price changes, only the BTC row re-renders.
+- Prices in the store are strings. Formatting uses `Intl.NumberFormat`.
+- **Wallet**: wagmi + viem, config with Sepolia only, `ssr: true`, `injected` connector.
 
-### Структура
+### Structure
 
 ```
 cryptodesk/
@@ -85,22 +85,22 @@ cryptodesk/
 │   └── src/features/{market,wallet}/
 ├── ws-server/   # Node.js + TypeScript + ws
 │   └── scripts/ # check-exchange.ts, test-client.ts
-└── package.json # npm run dev запускає обидві частини (concurrently)
+└── package.json # npm run dev starts both parts (concurrently)
 ```
 
-## Технології
+## Tech stack
 
 Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Zustand 5, wagmi 3 + viem, TanStack Query, Node.js + `ws`, `tsx`, `concurrently`.
 
-## Запуск
+## Getting started
 
-Потрібно: Node.js 20+, для гаманця — розширення MetaMask.
+You need Node.js 20+. For the wallet you also need the MetaMask extension.
 
 ```bash
-npm run setup   # залежності в корені, web/ і ws-server/
+npm run setup   # installs packages in the root, web/ and ws-server/
 ```
 
-Створіть `web/.env.local` (без нього Ринок працює на фейкових даних):
+Create `web/.env.local` (without it, the Market uses demo data):
 
 ```
 NEXT_PUBLIC_WS_URL=ws://localhost:8080
@@ -110,41 +110,41 @@ NEXT_PUBLIC_WS_URL=ws://localhost:8080
 npm run dev     # web: http://localhost:3000, ws-server: ws://localhost:8080
 ```
 
-Окремо: `npm run dev:web`, `npm run dev:ws`.
+To start one part only: `npm run dev:web`, `npm run dev:ws`.
 
-### Змінні середовища
+### Environment variables
 
-| Змінна | Де | Дефолт | Для чого |
+| Variable | Where | Default | What it does |
 |---|---|---|---|
-| `WS_PORT` | ws-server | `8080` | порт WebSocket-сервера |
-| `ALLOWED_ORIGINS` | ws-server | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | дозволені `Origin` через кому |
-| `NEXT_PUBLIC_WS_URL` | `web/.env.local` | не задано → фейкові дані | адреса ws-server |
+| `WS_PORT` | ws-server | `8080` | WebSocket server port |
+| `ALLOWED_ORIGINS` | ws-server | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | allowed `Origin` values, comma-separated |
+| `NEXT_PUBLIC_WS_URL` | `web/.env.local` | not set → demo data | ws-server address |
 
-Приклад — у `.env.example`.
+See the example in `.env.example`.
 
-### Перевірки
-
-```bash
-npm run typecheck                          # tsc --noEmit у web/ і ws-server/
-npm run lint                               # ESLint у web/
-npm --prefix ws-server run check-exchange  # 5 повідомлень з біржі (або `... -- kraken`)
-```
-
-Тестовий клієнт (з папки `ws-server/`, сервер має бути запущений):
+### Checks
 
 ```bash
-npx tsx scripts/test-client.ts               # snapshot, потім update ~2 рази на секунду
-npx tsx scripts/test-client.ts --bad-origin  # чужий Origin — сервер має відмовити
+npm run typecheck                          # tsc --noEmit in web/ and ws-server/
+npm run lint                               # ESLint in web/
+npm --prefix ws-server run check-exchange  # 5 messages from the exchange (or `... -- kraken`)
 ```
 
-## Джерело даних
+Test client (run from `ws-server/`, the server must be running):
 
-Публічний WebSocket біржі, без ключа. Перевірено 19.10.2026:
+```bash
+npx tsx scripts/test-client.ts               # snapshot, then update about 2 times per second
+npx tsx scripts/test-client.ts --bad-origin  # wrong Origin: the server must refuse
+```
 
-- **Coinbase Exchange** (основне): `wss://ws-feed.exchange.coinbase.com`, канал `ticker` — ✅ працює.
-- **Kraken** (запасне): `wss://ws.kraken.com/v2`, канал `ticker` — ✅ працює.
+## Data source
 
-## Чого свідомо нема
+A public exchange WebSocket, no API key. Checked on 19 Oct 2026:
 
-- Логіна, БД, реальних грошей і mainnet — це навчальний проєкт про real-time дані та Web3.
-- Деплою — демо локально.
+- **Coinbase Exchange** (main): `wss://ws-feed.exchange.coinbase.com`, `ticker` channel — ✅ works.
+- **Kraken** (backup): `wss://ws.kraken.com/v2`, `ticker` channel — ✅ works.
+
+## Not included (on purpose)
+
+- No login, no database, no real money, no mainnet. This is a learning project about real-time data and Web3.
+- No deployment. The demo runs locally.
