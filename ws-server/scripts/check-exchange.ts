@@ -14,7 +14,7 @@ const exchanges = {
       product_ids: ["BTC-USD", "ETH-USD", "SOL-USD"],
       channels: ["ticker"],
     },
-    isTicker: (msg: any) => msg.type === "ticker",
+    isTicker: (msg: Record<string, unknown>) => msg.type === "ticker",
   },
   kraken: {
     url: "wss://ws.kraken.com/v2",
@@ -22,7 +22,7 @@ const exchanges = {
       method: "subscribe",
       params: { channel: "ticker", symbol: ["BTC/USD", "ETH/USD", "SOL/USD"] },
     },
-    isTicker: (msg: any) => msg.channel === "ticker" && Array.isArray(msg.data),
+    isTicker: (msg: Record<string, unknown>) => msg.channel === "ticker" && Array.isArray(msg.data),
   },
 };
 

@@ -138,14 +138,16 @@ To start one part only: `npm run dev:web`, `npm run dev:ws`.
 | `ALLOWED_ORIGINS` | ws-server | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | allowed `Origin` values, comma-separated |
 | `NEXT_PUBLIC_WS_URL` | `web/.env.local` | not set → demo data | ws-server address |
 
-See the example in `.env.example`.
+See the example in `.env.example`. Note: ws-server does not read a `.env` file. Set its variables in the shell before `npm run dev`, or keep the defaults.
 
 ### Checks
 
 ```bash
+npx --prefix web next typegen              # once in a fresh clone: generates Next.js types for tsc
 npm run typecheck                          # tsc --noEmit in web/ and ws-server/
 npm run lint                               # ESLint in web/
 npm --prefix ws-server run check-exchange  # 5 messages from the exchange (or `... -- kraken`)
+npx --prefix ws-server vitest run          # throttle / batch tests
 ```
 
 Test client (run from `ws-server/`, the server must be running):
