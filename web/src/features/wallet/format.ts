@@ -17,7 +17,7 @@ export function formatEth(wei: bigint, maxDecimals = 6): string {
 
 /** Зрозумілий текст помилки з wagmi / viem. */
 export function errorText(error: Error): string {
-  if (error.name === "UserRejectedRequestError") return "Запит відхилено в MetaMask.";
+  if (error.name === "UserRejectedRequestError") return "You rejected the request in MetaMask.";
   // Помилки viem мають коротке повідомлення без технічних деталей.
   if ("shortMessage" in error && typeof error.shortMessage === "string") {
     return error.shortMessage;

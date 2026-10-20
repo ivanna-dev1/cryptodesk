@@ -15,15 +15,15 @@ export function AccountInfo() {
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded border border-foreground/10 p-4">
-        <dt className="text-foreground/60">Адреса</dt>
+        <dt className="text-foreground/60">Address</dt>
         <dd className="font-mono" title={address}>
           {address ? shortAddress(address) : "—"}
         </dd>
 
-        <dt className="text-foreground/60">Мережа</dt>
-        <dd>{chain?.name ?? `Невідома мережа (chainId ${chainId})`}</dd>
+        <dt className="text-foreground/60">Network</dt>
+        <dd>{chain?.name ?? `Unknown network (chainId ${chainId})`}</dd>
 
-        <dt className="text-foreground/60">Баланс</dt>
+        <dt className="text-foreground/60">Balance</dt>
         <dd>{isSepolia && address ? <Balance address={address} /> : "—"}</dd>
       </dl>
 
@@ -34,7 +34,7 @@ export function AccountInfo() {
         className="self-start rounded border border-foreground/20 px-4 py-2 hover:bg-foreground/5"
         onClick={() => disconnect()}
       >
-        Відключити
+        Disconnect
       </button>
     </div>
   );
@@ -43,7 +43,7 @@ export function AccountInfo() {
 function Balance({ address }: { address: `0x${string}` }) {
   const { data, isPending, error } = useBalance({ address, chainId: sepolia.id });
 
-  if (isPending) return <span className="text-foreground/60">Завантаження…</span>;
+  if (isPending) return <span className="text-foreground/60">Loading…</span>;
   if (error) return <span className="text-red-600">{errorText(error)}</span>;
   return (
     <span className="font-mono">
@@ -57,14 +57,14 @@ function SwitchToSepolia() {
 
   return (
     <div className="flex flex-col items-start gap-2 rounded border border-yellow-500/40 bg-yellow-500/10 p-4">
-      <p>Гаманець підключено до іншої мережі. Цей застосунок працює лише з тестовою мережею Sepolia.</p>
+      <p>Your wallet is on another network. This app works only with the Sepolia test network.</p>
       <button
         type="button"
         className="rounded bg-foreground px-4 py-2 text-background disabled:opacity-50"
         disabled={isPending}
         onClick={() => switchChain({ chainId: sepolia.id })}
       >
-        {isPending ? "Перемикаємо…" : "Перемкнути на Sepolia"}
+        {isPending ? "Switching…" : "Switch to Sepolia"}
       </button>
       {error && <p className="text-sm text-red-600">{errorText(error)}</p>}
     </div>

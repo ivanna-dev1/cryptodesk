@@ -12,7 +12,7 @@ export function Wallet() {
   const connection = useConnection();
 
   if (hasWallet === null) {
-    return <p className="text-foreground/60">Завантаження…</p>;
+    return <p className="text-foreground/60">Loading…</p>;
   }
   if (connection.status === "connected") {
     return <AccountInfo />;
@@ -36,10 +36,10 @@ function ConnectButton({ reconnecting }: { reconnecting: boolean }) {
         disabled={busy || !connector}
         onClick={() => connector && connect({ connector })}
       >
-        {busy ? "Підключення…" : "Підключити MetaMask"}
+        {busy ? "Connecting…" : "Connect MetaMask"}
       </button>
       {isPending && (
-        <p className="text-sm text-foreground/60">Підтвердьте запит у вікні MetaMask.</p>
+        <p className="text-sm text-foreground/60">Please confirm the request in MetaMask.</p>
       )}
       {error && <p className="text-sm text-red-600">{errorText(error)}</p>}
     </div>
@@ -49,9 +49,9 @@ function ConnectButton({ reconnecting }: { reconnecting: boolean }) {
 function NoWalletHint() {
   return (
     <div className="flex flex-col gap-2 rounded border border-foreground/10 p-4">
-      <p className="font-medium">MetaMask не знайдено</p>
+      <p className="font-medium">MetaMask not found</p>
       <p className="text-sm text-foreground/70">
-        Встановіть розширення MetaMask для браузера з{" "}
+        Install the MetaMask browser extension from{" "}
         <a
           href="https://metamask.io/download/"
           target="_blank"
@@ -60,7 +60,7 @@ function NoWalletHint() {
         >
           metamask.io/download
         </a>{" "}
-        і оновіть цю сторінку.
+        and reload this page.
       </p>
     </div>
   );
