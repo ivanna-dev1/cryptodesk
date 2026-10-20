@@ -13,6 +13,7 @@ type MockPair = {
   decimals: number;
 };
 
+// Ті самі 8 пар, що й у ws-server — для кожної є сторінка з графіком.
 const INITIAL: Omit<MockPair, "open24h">[] = [
   { symbol: "BTC-USD", price: 67250, volume24h: 12450, decimals: 2 },
   { symbol: "ETH-USD", price: 3480, volume24h: 158200, decimals: 2 },
@@ -20,8 +21,8 @@ const INITIAL: Omit<MockPair, "open24h">[] = [
   { symbol: "XRP-USD", price: 0.5231, volume24h: 98500000, decimals: 4 },
   { symbol: "ADA-USD", price: 0.4587, volume24h: 61200000, decimals: 4 },
   { symbol: "DOGE-USD", price: 0.1624, volume24h: 412000000, decimals: 5 },
+  { symbol: "LTC-USD", price: 71.35, volume24h: 412000, decimals: 2 },
   { symbol: "AVAX-USD", price: 36.18, volume24h: 1840000, decimals: 2 },
-  { symbol: "LINK-USD", price: 15.02, volume24h: 3970000, decimals: 3 },
 ];
 
 function toTicker(p: MockPair): Ticker {
